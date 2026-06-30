@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .input-field.error {
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            min-height: 18px;
+            display: block;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .remember-me input {
+            margin-right: 8px;
+            accent-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .demo-hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .demo-hint span {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>🔐 Вход</h2>
+        
+        <div class="success-message" id="successMessage">
+            Успешный вход! Добро пожаловать.
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Логин или email</label>
+                <input type="text" id="username" class="input-field" placeholder="Введите логин" autocomplete="username" required>
+                <span class="error-message" id="usernameError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" class="input-field" placeholder="Введите пароль" autocomplete="current-password" required>
+                <span class="error-message" id="passwordError"></span>
+            </div>
+
+            <div class="remember-me">
+                <input type="checkbox" id="remember">
+                <label for="remember">Запомнить меня</label>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Войти</button>
+        </form>
+
+        <p class="demo-hint">
+            Демо-доступ: <span>admin / 12345</span> (или любые другие символы — форма просто покажет успех, если поля не пустые)
+        </p>
+    </div>
+
+    <script>
+        // Получаем элементы
+        const form = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const usernameError = document.getElementById('usernameError');
+        const passwordError = document.getElementById('passwordError');
+        const successMessage = document.getElementById('successMessage');
+        const loginBtn = document.getElementById('loginBtn');
+
+        // Функция валидации
+        function validateField(input, errorElement, fieldName) {
+            const value = input.value.trim();
+            if (value === '') {
+                input.classList.add('error');
+                errorElement.textContent = `Поле "${fieldName}" обязательно для заполнения`;
+                return false;
+            } else if (fieldName === 'пароль' && value.length < 3) {
+                input.classList.add('error');
+                errorElement.textContent = 'Пароль должен содержать минимум 3 символа';
+                return false;
+            } else {
+                input.classList.remove('error');
+                errorElement.textContent = '';
+                return true;
+            }
+        }
+
+        // Очистка ошибок при вводе
+        usernameInput.addEventListener('input', () => {
+            if (usernameInput.classList.contains('error')) {
+                validateField(usernameInput, usernameError, 'логин');
+            }
+        });
+
+        passwordInput.addEventListener('input', () => {
+            if (passwordInput.classList.contains('error')) {
+                validateField(passwordInput, passwordError, 'пароль');
+            }
+        });
+
+        // Обработка отправки формы
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // не отправляем форму на сервер
+
+            // Скрываем сообщение об успехе, если было показано
+            successMessage.style.display = 'none';
+
+            // Валидация обоих полей
+            const isUsernameValid = validateField(usernameInput, usernameError, 'логин');
+            const isPasswordValid = validateField(passwordInput, passwordError, 'пароль');
+
+            if (isUsernameValid && isPasswordValid) {
+                // Имитация отправки данных
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Вход...';
+
+                // Задержка для реалистичности (как запрос к серверу)
+                setTimeout(() => {
+                    // Здесь может быть реальный запрос к API
+                    console.log('Отправка данных:', {
+                        username: usernameInput.value,
+                        password: passwordInput.value,
+                        remember: document.getElementById('remember').checked
+                    });
+
+                    // Показываем успех
+                    successMessage.style.display = 'block';
+                    form.reset(); // очищаем поля
+                    document.getElementById('remember').checked = false;
+                    
+                    // Сбрасываем кнопку
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Войти';
+
+                    // Можно скрыть сообщение через несколько секунд
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 4000);
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>
